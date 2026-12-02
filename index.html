@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Relevé de Compte d'Épargne</title>
+    <style>
+        :root {
+            --bg: #f6f4ef;
+            --surface: #fffdf9;
+            --border: #dfd9cc;
+            --text: #2c2a29;
+            --muted: #6b665f;
+
+            --pastel-blue: #dcebf7;
+            --pastel-blue-border: #adcbe6;
+            --pastel-green: #dff0e4;
+            --pastel-green-border: #b3d8be;
+            --pastel-rose: #f8e1e4;
+            --pastel-rose-border: #e5b8be;
+            --pastel-sand: #f6ebd6;
+            --pastel-sand-border: #e3cfa8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 24px 16px;
+            line-height: 1.45;
+        }
+
+        .page {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .top-banner {
+            background-color: var(--pastel-blue);
+            border: 1px solid var(--pastel-blue-border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+        }
+
+        .top-banner h1 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .top-banner p {
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        .summary-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 760px) {
+            .summary-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .summary-box {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .summary-box.green {
+            background-color: var(--pastel-green);
+            border-color: var(--pastel-green-border);
+        }
+
+        .summary-box.sand {
+            background-color: var(--pastel-sand);
+            border-color: var(--pastel-sand-border);
+        }
+
+        .summary-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .summary-val {
+            font-size: 1.15rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .summary-sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .two-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 760px) {
+            .two-cols {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+
+        .panel h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 520px) {
+            .fields {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 3px;
+        }
+
+        .field input,
+        .field select {
+            padding: 7px 9px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background-color: #ffffff;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        button {
+            padding: 7px 13px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background-color: var(--pastel-blue);
+            color: var(--text);
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            filter: brightness(0.97);
+        }
+
+        .btn-depot {
+            background-color: var(--pastel-green);
+            border-color: var(--pastel-green-border);
+        }
+
+        .btn-retrait {
+            background-color: var(--pastel-rose);
+            border-color: var(--pastel-rose-border);
+        }
+
+        .btn-cloture {
+            background-color: var(--pastel-sand);
+            border-color: var(--pastel-sand-border);
+        }
+
+        .btn-neutral {
+            background-color: #f4f2ec;
+            border-color: var(--border);
+        }
+
+        .notice {
+            margin-top: 10px;
+            padding: 8px 11px;
+            border-radius: 6px;
+            font-size: 0.84rem;
+            display: none;
+        }
+
+        .notice.ok {
+            display: block;
+            background-color: var(--pastel-green);
+            border: 1px solid var(--pastel-green-border);
+        }
+
+        .notice.err {
+            display: block;
+            background-color: var(--pastel-rose);
+            border: 1px solid var(--pastel-rose-border);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h2 {
+            margin: 0;
+            padding: 0;
+            border: none;
+        }
+
+        .table-box {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            max-width: 880px;
+            margin: 0 auto;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        th,
+        td {
+            padding: 7px 9px;
+            border: 1px solid var(--border);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        th:nth-child(1),
+        td:nth-child(1),
+        th:nth-child(2),
+        td:nth-child(2),
+        th:nth-child(3),
+        td:nth-child(3) {
+            text-align: left;
+        }
+
+        thead th {
+            background-color: var(--pastel-blue);
+            font-weight: 600;
+        }
+
+        tbody tr.row-init {
+            background-color: #fcfaf5;
+        }
+
+        tbody tr.row-depot td:nth-child(5) {
+            background-color: var(--pastel-green);
+        }
+
+        tbody tr.row-retrait td:nth-child(4) {
+            background-color: var(--pastel-rose);
+        }
+
+        tbody tr.row-cloture {
+            background-color: var(--pastel-sand);
+            font-weight: 600;
+        }
+
+        tfoot td {
+            background-color: var(--pastel-blue);
+            font-weight: 700;
+        }
+
+        .inline-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-top: 6px;
+        }
+
+        .inline-row input {
+            width: 64px;
+            padding: 4px 6px;
+            border: 1px solid var(--pastel-sand-border);
+            border-radius: 5px;
+            background-color: #ffffff;
+            font-size: 0.84rem;
+        }
+
+        pre {
+            background-color: #faf8f3;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 0.78rem;
+            overflow-x: auto;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="top-banner">
+        <h1>Compte d'Épargne — Intérêts Simples Journaliers</h1>
+        <p>Insertion en ordre croissant de Dv • Méthode par échelle (NjC &amp; IC, dernier jour exclu) • Dépôt : Dv = Dop + j • Retrait : Dv = Dop − j</p>
+    </div>
+
+    <div class="summary-strip">
+        <div class="summary-box green">
+            <div class="summary-label">Solde Créditeur (SC)</div>
+            <div class="summary-val" id="kpiSolde">300.000</div>
+            <div class="summary-sub" id="kpiOuverture">Ouverture : 12/03/2026</div>
+        </div>
+        <div class="summary-box">
+            <div class="summary-label">Intérêts Cumulés (IC)</div>
+            <div class="summary-val" id="kpiInterets">0.000</div>
+            <div class="summary-sub" id="kpiBaseTaux">Taux : 2.25 % | Base : 360 j</div>
+        </div>
+        <div class="summary-box">
+            <div class="summary-label">Total NjC</div>
+            <div class="summary-val" id="kpiJours">0 j</div>
+            <div class="summary-sub">Dernier jour exclu</div>
+        </div>
+        <div class="summary-box sand">
+            <div class="summary-label">Jours de Banque (±j)</div>
+            <div class="summary-val" id="kpiJoursBanque">7 j</div>
+            <div class="inline-row">
+                <input type="number" id="inputModifJoursBanque" min="0" value="7" />
+                <button type="button" class="btn-neutral" style="padding: 4px 8px; font-size: 0.78rem;" onclick="modifierJoursBanqueUI()">Maj</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="two-cols">
+        <div class="panel">
+            <h2>Initialisation du Compte</h2>
+            <div class="fields">
+                <div class="field">
+                    <label for="initDate">Date d'ouverture (Dop)</label>
+                    <input type="date" id="initDate" value="2026-03-12" />
+                </div>
+                <div class="field">
+                    <label for="initMontant">Versement initial</label>
+                    <input type="number" id="initMontant" step="0.001" min="0" value="300" />
+                </div>
+                <div class="field">
+                    <label for="initTaux">Taux annuel TxC (%)</label>
+                    <input type="number" id="initTaux" step="0.01" min="0" value="2.25" />
+                </div>
+                <div class="field">
+                    <label for="initBase">Base annuelle</label>
+                    <select id="initBase">
+                        <option value="360" selected>360 jours</option>
+                        <option value="365">365 jours</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="initJoursBanque">Jours de banque (±j)</label>
+                    <input type="number" id="initJoursBanque" min="0" value="7" />
+                </div>
+            </div>
+            <div class="actions">
+                <button type="button" onclick="initialiserCompteUI()">Initialiser le compte</button>
+            </div>
+            <div id="msgInit" class="notice"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Opérations &amp; Clôture</h2>
+            <div class="fields">
+                <div class="field">
+                    <label for="opDate">Date d'opération (Dop)</label>
+                    <input type="date" id="opDate" value="2026-06-30" />
+                </div>
+                <div class="field">
+                    <label for="opMontant">Montant</label>
+                    <input type="number" id="opMontant" step="0.001" min="0.001" value="100" />
+                </div>
+            </div>
+            <div class="actions">
+                <button type="button" class="btn-depot" onclick="ajouterOperationUI('DEPOT')">+ Dépôt (Dv = Dop + j)</button>
+                <button type="button" class="btn-retrait" onclick="ajouterOperationUI('RETRAIT')">− Retrait (Dv = Dop − j)</button>
+            </div>
+
+            <div class="fields" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+                <div class="field">
+                    <label for="clotureDate">Date de clôture</label>
+                    <input type="date" id="clotureDate" value="2026-03-31" />
+                </div>
+                <div class="field" style="justify-content: flex-end;">
+                    <button type="button" class="btn-cloture" onclick="cloturerPeriodeUI()">Clôturer &amp; Capitaliser</button>
+                </div>
+            </div>
+            <div id="msgOp" class="notice"></div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <h2>Tableau de Relevé (Ordre Croissant de Dv)</h2>
+            <button type="button" class="btn-neutral" onclick="telechargerReleveTxt()">Exporter releve_epargne.txt</button>
+        </div>
+        <div class="table-box">
+            <table>
+                <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Dop</th>
+                    <th>Dv</th>
+                    <th>Débit (D)</th>
+                    <th>Crédit (C)</th>
+                    <th>Solde (SC)</th>
+                    <th>NjC</th>
+                    <th>IC</th>
+                </tr>
+                </thead>
+                <tbody id="tbodyReleve"></tbody>
+                <tfoot id="tfootReleve"></tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Aperçu Fichier Texte (releve_epargne.txt)</h2>
+        <pre id="preReleveTxt"></pre>
+    </div>
+
+    <div class="panel">
+        <h2>Choix 7 — Calcul d'Intérêt Simple (Hors Compte)</h2>
+        <div class="fields">
+            <div class="field">
+                <label for="hcCapital">Capital (C)</label>
+                <input type="number" id="hcCapital" step="0.001" min="0" value="1000" />
+            </div>
+            <div class="field">
+                <label for="hcTaux">Taux annuel i (%)</label>
+                <input type="number" id="hcTaux" step="0.01" min="0" value="4.5" />
+            </div>
+            <div class="field">
+                <label for="hcBase">Base annuelle</label>
+                <select id="hcBase">
+                    <option value="360" selected>360 jours</option>
+                    <option value="365">365 jours</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="hcModeDuree">Durée</label>
+                <select id="hcModeDuree" onchange="toggleModeDureeHC()">
+                    <option value="jours" selected>Nombre de jours (n)</option>
+                    <option value="dates">Entre deux dates (dernier jour exclu)</option>
+                </select>
+            </div>
+            <div class="field" id="groupHcJours">
+                <label for="hcJours">Nombre de jours (n)</label>
+                <input type="number" id="hcJours" min="0" value="45" />
+            </div>
+            <div class="field" id="groupHcDate1" style="display: none;">
+                <label for="hcDate1">Date de début</label>
+                <input type="date" id="hcDate1" value="2026-01-01" />
+            </div>
+            <div class="field" id="groupHcDate2" style="display: none;">
+                <label for="hcDate2">Date de fin (exclue)</label>
+                <input type="date" id="hcDate2" value="2026-02-15" />
+            </div>
+        </div>
+        <div class="actions">
+            <button type="button" onclick="calculerHorsCompteUI()">Calculer</button>
+        </div>
+        <div id="msgHC" class="notice"></div>
+    </div>
+</div>
+
+<script>
+    function parseDateUTC(isoStr) {
+        if (!isoStr) return null;
+        const parts = isoStr.split("-").map(Number);
+        if (parts.length !== 3) return null;
+        const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        return isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatDateFR(dateObj) {
+        const dd = String(dateObj.getUTCDate()).padStart(2, "0");
+        const mm = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
+        const yyyy = dateObj.getUTCFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function ajouterJoursUTC(dateObj, deltaJours) {
+        const res = new Date(dateObj.getTime());
+        res.setUTCDate(res.getUTCDate() + deltaJours);
+        return res;
+    }
+
+    function diffJoursUTC(d1, d2) {
+        const MS_PAR_JOUR = 86400000;
+        return Math.round((d2.getTime() - d1.getTime()) / MS_PAR_JOUR);
+    }
+
+    function calculerInteretSimple(capital, tauxAnnuel, nbJours, baseJours) {
+        if (capital <= 0 || tauxAnnuel < 0 || nbJours <= 0 || baseJours <= 0) {
+            return 0;
+        }
+        return (capital * tauxAnnuel * nbJours) / (100 * baseJours);
+    }
+
+    let compte = {
+        dateOuverture: null,
+        soldeInitial: 0,
+        soldeCourant: 0,
+        tauxAnnuel: 2.25,
+        baseJours: 360,
+        joursBanque: 7,
+        interetsCumules: 0,
+        compteurOrdre: 0,
+        ops: []
+    };
+
+    function showNotice(id, text, isError) {
+        const el = document.getElementById(id);
+        el.textContent = text;
+        el.className = "notice " + (isError ? "err" : "ok");
+    }
+
+    function comparerParDateValeur(a, b) {
+        if (a.dateVal.getTime() !== b.dateVal.getTime()) {
+            return a.dateVal.getTime() - b.dateVal.getTime();
+        }
+        return a.ordreInsertion - b.ordreInsertion;
+    }
+
+    function insererOperationTrieeParDv(nouvelleOp) {
+        let pos = compte.ops.length;
+        for (let i = 0; i < compte.ops.length; i++) {
+            if (comparerParDateValeur(nouvelleOp, compte.ops[i]) < 0) {
+                pos = i;
+                break;
+            }
+        }
+        compte.ops.splice(pos, 0, nouvelleOp);
+    }
+
+    function recalculerEchelle() {
+        let solde = 0;
+        for (const op of compte.ops) {
+            solde += op.credit - op.debit;
+            op.soldeApres = solde;
+            op.nbJours = 0;
+            op.interetPeriode = 0;
+        }
+        compte.soldeCourant = solde;
+
+        compte.interetsCumules = 0;
+        for (let i = 0; i < compte.ops.length - 1; i++) {
+            const nj = diffJoursUTC(compte.ops[i].dateVal, compte.ops[i + 1].dateVal);
+            compte.ops[i].nbJours = nj > 0 ? nj : 0;
+            compte.ops[i].interetPeriode = calculerInteretSimple(
+                compte.ops[i].soldeApres,
+                compte.tauxAnnuel,
+                compte.ops[i].nbJours,
+                compte.baseJours
+            );
+            compte.interetsCumules += compte.ops[i].interetPeriode;
+        }
+    }
+
+    function initialiserCompteUI() {
+        const dOuv = parseDateUTC(document.getElementById("initDate").value);
+        const montant = parseFloat(document.getElementById("initMontant").value);
+        const taux = parseFloat(document.getElementById("initTaux").value);
+        const base = parseInt(document.getElementById("initBase").value, 10);
+        const jBanque = Math.abs(parseInt(document.getElementById("initJoursBanque").value, 10) || 0);
+
+        if (!dOuv || isNaN(montant) || montant < 0 || isNaN(taux) || taux < 0) {
+            showNotice("msgInit", "Erreur : paramètres d'initialisation invalides.", true);
+            return;
+        }
+
+        compte = {
+            dateOuverture: dOuv,
+            soldeInitial: montant,
+            soldeCourant: montant,
+            tauxAnnuel: taux,
+            baseJours: base === 360 ? 360 : 365,
+            joursBanque: jBanque,
+            interetsCumules: 0,
+            compteurOrdre: 0,
+            ops: []
+        };
+
+        insererOperationTrieeParDv({
+            libelle: "Versement initial",
+            dateOp: dOuv,
+            dateVal: ajouterJoursUTC(dOuv, jBanque),
+            type: "INITIAL",
+            ordreInsertion: compte.compteurOrdre++,
+            debit: 0,
+            credit: montant,
+            soldeApres: montant,
+            nbJours: 0,
+            interetPeriode: 0
+        });
+
+        recalculerEchelle();
+        document.getElementById("inputModifJoursBanque").value = jBanque;
+        showNotice("msgInit", `Compte initialisé au ${formatDateFR(dOuv)}.`, false);
+        document.getElementById("msgOp").style.display = "none";
+        rafraichirInterface();
+    }
+
+    function modifierJoursBanqueUI() {
+        const val = Math.abs(parseInt(document.getElementById("inputModifJoursBanque").value, 10) || 0);
+        compte.joursBanque = val;
+        document.getElementById("initJoursBanque").value = val;
+        showNotice("msgOp", `Jours de banque mis à jour : ±${val} j.`, false);
+        rafraichirInterface();
+    }
+
+    function ajouterOperationUI(type) {
+        const dOp = parseDateUTC(document.getElementById("opDate").value);
+        const montant = parseFloat(document.getElementById("opMontant").value);
+
+        if (!dOp) {
+            showNotice("msgOp", "Erreur : date d'opération invalide.", true);
+            return;
+        }
+        if (diffJoursUTC(compte.dateOuverture, dOp) < 0) {
+            showNotice(
+                "msgOp",
+                `Erreur : la date d'opération (${formatDateFR(dOp)}) est inférieure à la date d'ouverture (${formatDateFR(compte.dateOuverture)}).`,
+                true
+            );
+            return;
+        }
+        if (isNaN(montant) || montant <= 0) {
+            showNotice("msgOp", "Erreur : montant invalide.", true);
+            return;
+        }
+
+        const decalage = type === "DEPOT" ? compte.joursBanque : -compte.joursBanque;
+        const dVal = ajouterJoursUTC(dOp, decalage);
+
+        insererOperationTrieeParDv({
+            libelle: type === "DEPOT" ? "Versement" : "Retrait",
+            dateOp: dOp,
+            dateVal: dVal,
+            type: type,
+            ordreInsertion: compte.compteurOrdre++,
+            debit: type === "RETRAIT" ? montant : 0,
+            credit: type === "DEPOT" ? montant : 0,
+            soldeApres: 0,
+            nbJours: 0,
+            interetPeriode: 0
+        });
+
+        recalculerEchelle();
+        showNotice("msgOp", `Opération insérée selon Dv (${formatDateFR(dVal)}) | Dop : ${formatDateFR(dOp)}.`, false);
+        rafraichirInterface();
+    }
+
+    function cloturerPeriodeUI() {
+        const dClot = parseDateUTC(document.getElementById("clotureDate").value);
+        if (!dClot) {
+            showNotice("msgOp", "Erreur : date de clôture invalide.", true);
+            return;
+        }
+        if (diffJoursUTC(compte.dateOuverture, dClot) < 0) {
+            showNotice(
+                "msgOp",
+                `Erreur : la date de clôture (${formatDateFR(dClot)}) est inférieure à la date d'ouverture (${formatDateFR(compte.dateOuverture)}).`,
+                true
+            );
+            return;
+        }
+
+        insererOperationTrieeParDv({
+            libelle: "Capitalisation IC",
+            dateOp: dClot,
+            dateVal: dClot,
+            type: "CLOTURE",
+            ordreInsertion: compte.compteurOrdre++,
+            debit: 0,
+            credit: 0,
+            soldeApres: 0,
+            nbJours: 0,
+            interetPeriode: 0
+        });
+
+        recalculerEchelle();
+
+        const interetsCapitalises = compte.interetsCumules;
+        const clotOp = compte.ops.find((o) => o.type === "CLOTURE");
+        if (clotOp) {
+            clotOp.credit = interetsCapitalises;
+        }
+
+        recalculerEchelle();
+        showNotice("msgOp", `Clôture au ${formatDateFR(dClot)} | IC capitalisés : ${interetsCapitalises.toFixed(3)}.`, false);
+        rafraichirInterface();
+    }
+
+    function genererTexteReleve() {
+        let totalJours = 0;
+        let totalDebit = 0;
+        let totalCredit = 0;
+
+        const padR = (str, len) => String(str).padEnd(len, " ");
+        const padL = (str, len) => String(str).padStart(len, " ");
+
+        let out = "";
+        out += "================================== RELEVE DE COMPTE D'EPARGNE ==================================\n";
+        out += `Date d'ouverture     : ${formatDateFR(compte.dateOuverture)}\n`;
+        out += `Taux annuel (TxC)    : ${compte.tauxAnnuel.toFixed(2)} %\n`;
+        out += `Base annuelle        : ${compte.baseJours} jours/an\n`;
+        out += `Jours de banque (+/-): ${compte.joursBanque} jours\n`;
+        out += "------------------------------------------------------------------------------------------------\n";
+        out += `${padR("Source", 18)} | ${padR("Dop", 10)} | ${padR("Dv", 10)} | ${padR("Debit (D)", 9)} | ${padR("Credit(C)", 9)} | ${padR("Solde (SC)", 10)} | ${padR("NjC", 4)} | ${padR("IC", 8)}\n`;
+        out += "------------------------------------------------------------------------------------------------\n";
+
+        for (const op of compte.ops) {
+            totalJours += op.nbJours;
+            totalDebit += op.debit;
+            totalCredit += op.credit;
+
+            out += `${padR(op.libelle, 18)} | ${formatDateFR(op.dateOp)} | ${formatDateFR(op.dateVal)} | ${padL(op.debit.toFixed(3), 9)} | ${padL(op.credit.toFixed(3), 9)} | ${padL(op.soldeApres.toFixed(3), 10)} | ${padL(op.nbJours, 4)} | ${padL(op.interetPeriode.toFixed(3), 8)}\n`;
+        }
+
+        out += "------------------------------------------------------------------------------------------------\n";
+        out += `${padR("TOTAL", 18)} | ${padR("", 10)} | ${padR("", 10)} | ${padL(totalDebit.toFixed(3), 9)} | ${padL(totalCredit.toFixed(3), 9)} | ${padL(compte.soldeCourant.toFixed(3), 10)} | ${padL(totalJours, 4)} | ${padL(compte.interetsCumules.toFixed(3), 8)}\n`;
+        out += "================================================================================================\n";
+        return out;
+    }
+
+    function rafraichirInterface() {
+        const tbody = document.getElementById("tbodyReleve");
+        const tfoot = document.getElementById("tfootReleve");
+        tbody.innerHTML = "";
+
+        let totalJours = 0;
+        let totalDebit = 0;
+        let totalCredit = 0;
+
+        for (const op of compte.ops) {
+            totalJours += op.nbJours;
+            totalDebit += op.debit;
+            totalCredit += op.credit;
+
+            const tr = document.createElement("tr");
+            if (op.type === "INITIAL") tr.className = "row-init";
+            else if (op.type === "DEPOT") tr.className = "row-depot";
+            else if (op.type === "RETRAIT") tr.className = "row-retrait";
+            else if (op.type === "CLOTURE") tr.className = "row-cloture";
+
+            tr.innerHTML = `
+          <td>${op.libelle}</td>
+          <td>${formatDateFR(op.dateOp)}</td>
+          <td>${formatDateFR(op.dateVal)}</td>
+          <td>${op.debit > 0 ? op.debit.toFixed(3) : "—"}</td>
+          <td>${op.credit > 0 ? op.credit.toFixed(3) : "—"}</td>
+          <td>${op.soldeApres.toFixed(3)}</td>
+          <td>${op.nbJours}</td>
+          <td>${op.interetPeriode.toFixed(3)}</td>
+        `;
+            tbody.appendChild(tr);
+        }
+
+        tfoot.innerHTML = `
+        <tr>
+          <td colspan="3">TOTAL</td>
+          <td>${totalDebit.toFixed(3)}</td>
+          <td>${totalCredit.toFixed(3)}</td>
+          <td>${compte.soldeCourant.toFixed(3)}</td>
+          <td>${totalJours}</td>
+          <td>${compte.interetsCumules.toFixed(3)}</td>
+        </tr>
+      `;
+
+        document.getElementById("kpiSolde").textContent = compte.soldeCourant.toFixed(3);
+        document.getElementById("kpiOuverture").textContent = `Ouverture : ${formatDateFR(compte.dateOuverture)}`;
+        document.getElementById("kpiInterets").textContent = compte.interetsCumules.toFixed(3);
+        document.getElementById("kpiBaseTaux").textContent = `Taux : ${compte.tauxAnnuel.toFixed(2)} % | Base : ${compte.baseJours} j`;
+        document.getElementById("kpiJours").textContent = `${totalJours} j`;
+        document.getElementById("kpiJoursBanque").textContent = `±${compte.joursBanque} j`;
+        document.getElementById("preReleveTxt").textContent = genererTexteReleve();
+    }
+
+    function telechargerReleveTxt() {
+        const contenu = genererTexteReleve();
+        const blob = new Blob([contenu], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "releve_epargne.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function toggleModeDureeHC() {
+        const mode = document.getElementById("hcModeDuree").value;
+        document.getElementById("groupHcJours").style.display = mode === "jours" ? "flex" : "none";
+        document.getElementById("groupHcDate1").style.display = mode === "dates" ? "flex" : "none";
+        document.getElementById("groupHcDate2").style.display = mode === "dates" ? "flex" : "none";
+    }
+
+    function calculerHorsCompteUI() {
+        const capital = parseFloat(document.getElementById("hcCapital").value);
+        const taux = parseFloat(document.getElementById("hcTaux").value);
+        const base = parseInt(document.getElementById("hcBase").value, 10);
+        const mode = document.getElementById("hcModeDuree").value;
+
+        if (isNaN(capital) || capital < 0 || isNaN(taux) || taux < 0) {
+            showNotice("msgHC", "Erreur : capital ou taux invalide.", true);
+            return;
+        }
+
+        let nbJours = 0;
+        if (mode === "dates") {
+            const d1 = parseDateUTC(document.getElementById("hcDate1").value);
+            const d2 = parseDateUTC(document.getElementById("hcDate2").value);
+            if (!d1 || !d2) {
+                showNotice("msgHC", "Erreur : dates invalides.", true);
+                return;
+            }
+            nbJours = diffJoursUTC(d1, d2);
+            if (nbJours < 0) {
+                showNotice("msgHC", "Erreur : la date de fin est antérieure à la date de début.", true);
+                return;
+            }
+        } else {
+            nbJours = parseInt(document.getElementById("hcJours").value, 10);
+            if (isNaN(nbJours) || nbJours < 0) {
+                showNotice("msgHC", "Erreur : nombre de jours invalide.", true);
+                return;
+            }
+        }
+
+        const interet = calculerInteretSimple(capital, taux, nbJours, base);
+        const valeurAcquise = capital + interet;
+
+        showNotice(
+            "msgHC",
+            `Durée (n) : ${nbJours} j | Intérêt simple (I) : ${interet.toFixed(3)} | Valeur acquise : ${valeurAcquise.toFixed(3)}`,
+            false
+        );
+    }
+
+    window.addEventListener("DOMContentLoaded", initialiserCompteUI);
+</script>
+</body>
+</html>
